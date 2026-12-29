@@ -86,13 +86,13 @@ end
 
 local function buffs_tab(cfg)
     local b = cfg.buffs;
-    local changed = slider('Icon size', b, 'size', 6, 64);
+    local changed = checkbox('Show my own buffs', b, 'show_self');
+    changed = checkbox('Grow to the right', b, 'grow_right') or changed;
+    imgui.ShowHelp('Off: extra buffs extend left, away from the party list. On: they extend right.');
+    changed = slider('Icon size', b, 'size', 6, 64) or changed;
     changed = slider('Spacing', b, 'spacing', 0, 20) or changed;
     changed = position(b) or changed;
     imgui.ShowHelp('Pixels from the default spot beside the party list.');
-    changed = checkbox('Grow to the right', b, 'grow_right') or changed;
-    imgui.ShowHelp('Off: extra buffs extend left, away from the party list. On: they extend right.');
-    changed = checkbox('Show my own buffs', b, 'show_self') or changed;
     return changed;
 end
 
