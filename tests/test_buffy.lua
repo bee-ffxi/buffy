@@ -152,13 +152,13 @@ package.preload['imgui'] = function ()
         BeginCombo = function () open('combo'); return true; end, EndCombo = function () close('combo'); end,
         PushStyleVar = function () open('var'); end, PopStyleVar = function (n) for _ = 1, n do close('var'); end end,
         PushStyleColor = function () open('color'); end, PopStyleColor = function (n) for _ = 1, n do close('color'); end end,
-        Checkbox = widget, SliderInt = widget, DragInt2 = widget, ColorEdit4 = widget, InputText = widget,
+        Checkbox = widget, SliderInt = widget, ColorEdit4 = widget, InputText = widget,
         Button = widget, SmallButton = widget, Selectable = widget,
         IsItemActive = function () return script['drag ' .. active_window] ~= nil; end,
         IsItemHovered = function () return true; end,
         GetIO = function () return io_state; end,
     };
-    for _, name in ipairs({ 'SetNextWindowPos', 'SetNextWindowSize', 'InvisibleButton', 'SetTooltip', 'ShowHelp', 'Text', 'TextUnformatted', 'SameLine', 'Separator' }) do
+    for _, name in ipairs({ 'SetNextWindowPos', 'SetNextWindowSize', 'InvisibleButton', 'SetTooltip', 'ShowHelp', 'Text', 'TextDisabled', 'TextUnformatted', 'SameLine', 'Separator' }) do
         i[name] = function () end;
     end
     return i;
@@ -305,6 +305,13 @@ eq(drawn[#drawn].x, ix - 15, 'dragging moves the buffs'); eq(drawn[#drawn].y, iy
 eq(font_objects[6].position_x, fx - 15, 'an attached distance goes along'); eq(font_objects[6].position_y, fy + 4, 'in y too');
 frame({ ['drag ##buffy_distance'] = true });
 eq(font_objects[6].position_x, fx - 30, 'dragging the distance moves it'); eq(drawn[#drawn].x, ix - 15, 'but not the buffs');
+
+local old_y = cfg().buffs.y;
+frame({ ['Position X'] = { -350 } });
+eq(cfg().buffs.x, -350, 'a typed position can go past the slider'); eq(cfg().buffs.y, old_y, 'and leaves the other axis alone');
+eq(drawn[#drawn].x, ix - 350, 'and moves the buffs');
+frame({ ['Position X'] = { -15 } }); cfg().distance.x = -15;
+frame();
 
 frame({ ['Follow the buffs'] = { false } });
 eq(cfg().distance.attached, false, 'detached');

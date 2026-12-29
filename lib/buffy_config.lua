@@ -20,6 +20,8 @@ local PREVIEW = {
 -- font size tall, and twice that wide.
 local TEXT_LINE = 1.6;
 
+local POSITION_RANGE = 200;
+
 local HANDLE_FLAGS = bit.bor(ImGuiWindowFlags_NoDecoration, ImGuiWindowFlags_NoMove, ImGuiWindowFlags_NoSavedSettings,
     ImGuiWindowFlags_NoFocusOnAppearing, ImGuiWindowFlags_NoBringToFrontOnFocus, ImGuiWindowFlags_NoNav);
 
@@ -59,13 +61,18 @@ local function slider(label, t, key, min, max)
     return false;
 end
 
-local function position(label, t)
-    local v = { math.floor(t.x + 0.5), math.floor(t.y + 0.5) };
-    if (imgui.DragInt2(label, v, 1, -4096, 4096)) then
-        t.x, t.y = v[1], v[2];
-        return true;
+-- The sliders cover a short range so they stay precise. Typing a number or dragging the
+-- boxes in the preview can go further.
+local function position(t)
+    local changed = false;
+    for _, axis in ipairs({ 'x', 'y' }) do
+        local v = { math.floor(t[axis] + 0.5) };
+        if (imgui.SliderInt('Position ' .. axis:upper(), v, -POSITION_RANGE, POSITION_RANGE)) then
+            t[axis] = v[1];
+            changed = true;
+        end
     end
-    return false;
+    return changed;
 end
 
 local function color(label, t, key)
@@ -81,8 +88,8 @@ local function buffs_tab(cfg)
     local b = cfg.buffs;
     local changed = slider('Icon size', b, 'size', 6, 64);
     changed = slider('Spacing', b, 'spacing', 0, 20) or changed;
-    changed = position('Position (x, y)', b) or changed;
-    imgui.ShowHelp('Pixels from the default spot beside the party list. Drag left or right, or double-click to type.');
+    changed = position(b) or changed;
+    imgui.ShowHelp('Pixels from the default spot beside the party list.');
     changed = checkbox('Grow to the right', b, 'grow_right') or changed;
     imgui.ShowHelp('Off: extra buffs extend left, away from the party list. On: they extend right.');
     changed = checkbox('Show my own buffs', b, 'show_self') or changed;
@@ -100,7 +107,7 @@ local function distance_tab(cfg, screen)
     end
     imgui.ShowHelp('On: the number sits at the end of the icons and moves with them. Off: it stays in its own fixed column.');
 
-    changed = position('Position (x, y)', d) or changed;
+    changed = position(d) or changed;
     changed = slider('Text size', d, 'font_height', 4, 48) or changed;
     if (imgui.BeginCombo('Font', d.font_family)) then
         for _, name in ipairs(FONTS) do
@@ -129,7 +136,7 @@ local function alliance_tab(cfg)
     changed = checkbox('Show alliance distance', a, 'show_distance') or changed;
     changed = slider('Icon size', a, 'size', 6, 64) or changed;
     changed = slider('Text size', a, 'font_height', 4, 48) or changed;
-    changed = position('Position (x, y)', a) or changed;
+    changed = position(a) or changed;
     imgui.ShowHelp('Moves the alliance buffs and distances together. Everything else follows the Buffs and Distance tabs.');
     return changed;
 end
@@ -268,6 +275,8 @@ function config.render(cfg, screen, on_reset)
     if (imgui.Begin('Buffy', config.is_open, ImGuiWindowFlags_AlwaysAutoResize)) then
         imgui.Checkbox('Preview a full party', config.preview);
         imgui.ShowHelp('Shows a pretend party, and alliance if you turned that on. Drag the blue boxes to move things.');
+
+        imgui.TextDisabled('Ctrl+click any slider to type a number.');
 
         if (imgui.BeginTabBar('##buffy_tabs')) then
             if (imgui.BeginTabItem('Buffs')) then
